@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Trapper's Ledger</title>
+  <meta name="description" content="Track perfect pelts and gear for every RDR2 Trapper outfit.">
+  <meta name="theme-color" content="#15110d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ledger">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Trapper's Ledger</h1>
+      <div class="sub" id="summary">—</div>
+    </div>
+    <div class="meter" id="meter" aria-hidden="true"><span></span></div>
+  </header>
+
+  <main>
+    <section id="view-log" class="view active" aria-label="Log"></section>
+    <section id="view-outfits" class="view" aria-label="Outfits"></section>
+    <section id="view-hunt" class="view" aria-label="Hunt guide"></section>
+    <section id="view-stash" class="view" aria-label="Stash"></section>
+  </main>
+
+  <button id="repeat" class="repeat" hidden></button>
+  <button id="fab" class="fab" aria-label="Log a pelt — press and drag, or tap">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="3.5" fill="currentColor"/></svg>
+  </button>
+
+  <nav class="tabs" role="tablist">
+    <button data-view="log" class="active" role="tab">Log</button>
+    <button data-view="outfits" role="tab">Outfits</button>
+    <span class="tab-gap" aria-hidden="true"></span>
+    <button data-view="hunt" role="tab">Hunt</button>
+    <button data-view="stash" role="tab">Stash</button>
+  </nav>
+
+  <div id="radial" class="radial" hidden>
+    <div class="radial-hint" id="radialHint"></div>
+    <div class="radial-layer" id="radialLayer"></div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
