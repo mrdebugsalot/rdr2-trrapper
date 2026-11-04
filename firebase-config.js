@@ -1,8 +1,8 @@
-// Paste your Firebase web app config here (Firebase console → Project settings → Your apps → Web app).
+// Firebase web app config (Firebase console → Project settings → Your apps → Web app).
 // These values are public identifiers, not secrets; access is enforced by firestore.rules.
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAxu7EhdwxgXxBUSXBnUR3rZYiyiVH3sis",
+  authDomain: "rdr2-trapper-ledger.firebaseapp.com",
+  projectId: "rdr2-trapper-ledger",
+  appId: "1:269047414953:web:c56c9c3f64951bc7e4e9b8"
 };
