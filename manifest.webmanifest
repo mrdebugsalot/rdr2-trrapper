@@ -1,6 +1,6 @@
 {
-  "name": "Trapper's Ledger — RDR2 pelt tracker",
-  "short_name": "Ledger",
+  "name": "RDR2 - Trapper Ledger",
+  "short_name": "Trapper Ledger",
   "description": "Log perfect pelts with a radial menu and track every RDR2 Trapper outfit.",
   "start_url": "./",
   "scope": "./",

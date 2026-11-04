@@ -1,4 +1,4 @@
-# Trapper's Ledger — RDR2 pelt & outfit tracker (PWA)
+# RDR2 - Trapper Ledger — pelt & outfit tracker (PWA)
 
 A phone-first, offline PWA for collecting all 16 Trapper outfits in Red Dead Redemption 2 (Story Mode).
 No build step, no framework — static files plus optional Firebase sign-in. Progress is saved on your device (localStorage), with JSON export/import, and syncs to your account when signed in.
