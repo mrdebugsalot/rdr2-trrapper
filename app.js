@@ -68,6 +68,24 @@
   }
   const shortName = m => { const a = MATERIALS[m]; return a.kind === "legendary" ? "Leg. " + a.name : a.name; };
 
+  // ---------------- icons ----------------
+  // Original vector art lives in the inline sprite in index.html (see tools/build-icons.mjs).
+  // To use real art for an id, add images/<id>.webp (96x96) and list the id here: it fades in over the vector.
+  const REAL_IMAGES = new Set([]);
+  const photo = id => REAL_IMAGES.has(id) ? `<img src="images/${id}.webp" alt="" width="96" height="96" loading="lazy" decoding="async">` : "";
+  const icoBox = (tint, sym, id, extra = "") => `<span class="ico t-${tint}${extra}" aria-hidden="true"><svg><use href="#${sym}"/></svg>${photo(id)}</span>`;
+  const matIcon = m => icoBox(m, "m-" + m, m, isLegend(m) ? " leg" : "");
+  const itemIcon = it => icoBox(it.mats[0].m, "s-" + it.slot.toLowerCase(), it.id, it.mats.some(x => isLegend(x.m)) ? " leg" : "");
+  function heroMat(o) {
+    const mats = o.items.flatMap(i => ITEM[i].mats.map(x => x.m));
+    const leg = mats.find(isLegend); if (leg) return leg;
+    const c = {}; mats.forEach(m => (c[m] = (c[m] || 0) + 1));
+    return Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+  }
+  const outfitIcon = o => { const m = heroMat(o); return icoBox(m, "m-" + m, o.id, o.legendary ? " leg" : ""); };
+  // fade real images in once decoded (load doesn't bubble, so capture it)
+  document.addEventListener("load", e => { if (e.target.tagName === "IMG" && e.target.parentNode.classList.contains("ico")) e.target.classList.add("ok"); }, true);
+
   // ---------------- render: summary ----------------
   function renderSummary() {
     const done = OUTFITS.filter(o => o.items.every(i => S.crafted[i])).length;
@@ -93,6 +111,7 @@
       <div class="section-h"><h2>Most needed</h2><small>tap to +1</small></div>
       <div class="need-list">${top.length ? top.map(({ m, left, total }) => `
         <button class="need" data-add="${m}">
+          ${matIcon(m)}
           <span class="nm">${esc(shortName(m))} <span class="badge sz-${MATERIALS[m].size}">${SIZES[MATERIALS[m].size].short}</span>${MATERIALS[m].na ? ' <span class="na">EPILOGUE</span>' : ""}</span>
           <span class="gear">◎ ${esc(gearFor(m).best)}</span>
           <span class="ct">${isLegend(m) ? "★" : left}<small>${isLegend(m) ? "" : " / " + total}</small></span>
@@ -112,7 +131,7 @@
     const itemHtml = it => {
       const crafted = !!S.crafted[it.id];
       const ok = canCraft(it);
-      return `<div class="item"><div class="row"><div class="grow"><div class="slot">${it.slot} · $${it.price}</div><div class="nm">${esc(it.name)}</div></div>
+      return `<div class="item"><div class="row">${itemIcon(it)}<div class="grow"><div class="slot">${it.slot} · $${it.price}</div><div class="nm">${esc(it.name)}</div></div>
         ${crafted ? `<button class="btn crafted" data-uncraft="${it.id}">Crafted ✓</button>`
           : `<button class="btn ${ok ? "primary" : ""}" data-craft="${it.id}" ${ok ? "" : "disabled"}>Craft</button>`}</div>
         <div class="mats">${it.mats.map(({ m, q }) => {
@@ -124,7 +143,7 @@
     html += order.map(o => {
       const n = o.items.filter(i => S.crafted[i]).length, p = n / o.items.length;
       return `<details class="card outfit ${p === 1 ? "done" : ""}" data-o="${o.id}" ${openOutfits.has(o.id) ? "open" : ""}>
-        <summary><h3>${esc(o.name)}</h3><span class="pct">${n}/${o.items.length}</span>
+        <summary>${outfitIcon(o)}<h3>${esc(o.name)}</h3><span class="pct">${n}/${o.items.length}</span>
         <span class="muted" style="grid-column:1/-1;font-size:12px">${o.legendary ? "Legendary set" : "Perfect pelts"}${o.items.some(i => ITEM[i].mats.some(x => MATERIALS[x.m].na)) ? ' · <span class="na">needs New Austin</span>' : ""}</span>
         <div class="bar"><i style="width:${p * 100}%"></i></div></summary>
         ${o.items.map(i => itemHtml(ITEM[i])).join("")}</details>`;
@@ -158,7 +177,7 @@
       body = list.map(a => {
         const g = gearFor(a.id);
         const us = (users[a.id] || []).filter(i => !S.crafted[i.id]);
-        return `<div class="card animal" id="a-${a.id}"><div class="row"><h3 class="grow">${esc(a.kind === "legendary" ? "Legendary " + a.name : a.name)}</h3>
+        return `<div class="card animal" id="a-${a.id}"><div class="row">${matIcon(a.id)}<h3 class="grow">${esc(a.kind === "legendary" ? "Legendary " + a.name : a.name)}</h3>
           <span class="badge sz-${a.size}">${SIZES[a.size].label}</span></div>
           <div class="muted" style="font-size:13px">${esc(a.pelt)} · ${isLegend(a.id) ? (have(a.id) ? "✓ in stash" : "not yet") : `have ${have(a.id)}, need ${left[a.id] || 0} more${total[a.id] ? ` (of ${total[a.id]})` : ""}`}${a.na ? ' · <span class="na">NEW AUSTIN</span>' : ""}</div>
           <div class="best">${esc(g.best)}</div>
@@ -184,7 +203,7 @@
   // ---------------- render: stash & settings ----------------
   function renderStash() {
     const { left, users } = needs();
-    const row = a => `<div class="stash-row"><span class="n">${esc(a.kind === "legendary" ? "Legendary " + a.name : a.pelt.replace("Perfect ", ""))} ${left[a.id] ? `<small>· need ${isLegend(a.id) ? "it" : left[a.id]}</small>` : ""}</span>
+    const row = a => `<div class="stash-row"><span class="n row">${matIcon(a.id)}<span>${esc(a.kind === "legendary" ? "Legendary " + a.name : a.pelt.replace("Perfect ", ""))} ${left[a.id] ? `<small>· need ${isLegend(a.id) ? "it" : left[a.id]}</small>` : ""}</span></span>
       <button data-inc="${a.id}" data-d="-1" aria-label="minus">−</button><span class="v">${isLegend(a.id) ? (have(a.id) ? "✓" : "—") : have(a.id)}</span><button data-inc="${a.id}" data-d="1" aria-label="plus">+</button></div>`;
     const grp = (title, arr) => { const f = arr.filter(a => users[a.id]); return f.length ? `<div class="section-h"><h2>${title}</h2></div><div class="stash-grid">${f.map(row).join("")}</div>` : ""; };
     $("#view-stash").innerHTML = `
