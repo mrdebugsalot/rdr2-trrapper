@@ -12,7 +12,17 @@
   const blank = () => ({ inv: {}, crafted: {}, log: [], settings: { extras: false, quick: false, hideNA: false }, last: null });
   let S = blank();
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); S.settings = Object.assign(blank().settings, S.settings); } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  // every user-driven change stamps S.updated and tells the cloud layer (cloud.js) to sync
+  const save = () => { S.updated = Date.now(); persist(); window.dispatchEvent(new Event("ledger:changed")); };
+  const hasData = d => !!d && (Object.keys(d.inv || {}).length > 0 || Object.keys(d.crafted || {}).length > 0 || (d.log || []).length > 0);
+  // bridge used by cloud.js; replacing state from the cloud never re-triggers a cloud write
+  window.LedgerStore = {
+    get: () => S,
+    hasData: () => hasData(S),
+    replace(d) { S = Object.assign(blank(), d); S.settings = Object.assign(blank().settings, S.settings); persist(); render(); },
+    clear() { S = blank(); persist(); render(); }
+  };
 
   const isLegend = m => MATERIALS[m] && MATERIALS[m].kind === "legendary";
   const have = m => S.inv[m] || 0;
@@ -178,6 +188,7 @@
       <button data-inc="${a.id}" data-d="-1" aria-label="minus">−</button><span class="v">${isLegend(a.id) ? (have(a.id) ? "✓" : "—") : have(a.id)}</span><button data-inc="${a.id}" data-d="1" aria-label="plus">+</button></div>`;
     const grp = (title, arr) => { const f = arr.filter(a => users[a.id]); return f.length ? `<div class="section-h"><h2>${title}</h2></div><div class="stash-grid">${f.map(row).join("")}</div>` : ""; };
     $("#view-stash").innerHTML = `
+      ${accountCard()}
       <div class="card" style="margin-top:12px">
         <label class="setting"><span>Quick log<small>Releasing on an animal logs +1 straight away (skip the quantity ring)</small></span><input type="checkbox" class="toggle" data-set="quick" ${S.settings.quick ? "checked" : ""}></label>
         <label class="setting"><span>Track extras<small>Include saddles, feather accessories &amp; loose pieces in needs</small></span><input type="checkbox" class="toggle" data-set="extras" ${S.settings.extras ? "checked" : ""}></label>
@@ -193,6 +204,53 @@
       </div>
       <p class="muted" style="font-size:12px;margin-top:24px">Data compiled from community guides (rdr2.org, schwobygames, PowerPyx, Fandom, GosuNoob, Shacknews). Story Mode only. Fan-made, not affiliated with Rockstar Games.</p>`;
   }
+
+  // ---------------- account (Firebase, see cloud.js) ----------------
+  function accountCard() {
+    const A = window.LedgerAuth || { status: "loading" };
+    const head = '<div class="section-h"><h2>Account</h2></div>';
+    if (A.status === "off") return `${head}<div class="card"><p class="muted" style="margin:0;font-size:13px">Sign-in is not set up. Add your Firebase keys to <code>firebase-config.js</code> to sync progress across devices.</p></div>`;
+    if (A.status === "loading") return `${head}<div class="card"><p class="muted" style="margin:0;font-size:13px">Checking sign-in…</p></div>`;
+    if (A.status === "unavailable") return `${head}<div class="card"><p class="muted" style="margin:0;font-size:13px">Sign-in needs a connection. Your progress is still saved on this device.</p></div>`;
+    if (A.user) {
+      const u = A.user, name = u.displayName || u.email || "Trapper";
+      return `${head}<div class="card">
+        <div class="row">
+          ${u.photoURL ? `<img class="avatar" src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="avatar ph">${esc(name[0].toUpperCase())}</span>`}
+          <div style="min-width:0"><b>${esc(name)}</b><div class="muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${esc(u.email || "")} · ${esc(A.sync || "")}</div></div>
+          <button class="btn" data-acct="out" style="margin-left:auto">Sign out</button>
+        </div>
+        <form class="row" data-acct-form="name" style="margin-top:10px">
+          <input class="field" name="name" maxlength="40" placeholder="Display name" value="${esc(u.displayName || "")}" autocomplete="nickname">
+          <button class="btn" type="submit">Save</button>
+        </form>
+      </div>`;
+    }
+    return `${head}<div class="card">
+      <p class="muted" style="margin:0 0 10px;font-size:13px">Sign in to keep your ledger synced across devices.</p>
+      <button class="btn primary" data-acct="google" style="width:100%">Continue with Google</button>
+      <form data-acct-form="email" style="margin-top:12px;display:grid;gap:8px">
+        <input class="field" type="email" name="email" placeholder="Email" autocomplete="email" required>
+        <input class="field" type="password" name="password" placeholder="Password (6+ characters)" autocomplete="current-password" minlength="6" required>
+        <div class="row"><button class="btn primary" type="submit" data-mode="in">Sign in</button><button class="btn" type="submit" data-mode="up">Create account</button><button class="btn" type="button" data-acct="reset" style="margin-left:auto">Forgot?</button></div>
+      </form>
+      ${A.error ? `<p style="color:#f0b6a8;font-size:13px;margin:10px 0 0">${esc(A.error)}</p>` : ""}
+    </div>`;
+  }
+  window.addEventListener("ledger:auth", () => { if (view === "stash") renderStash(); });
+  document.body.addEventListener("click", e => {
+    const b = e.target.closest("[data-acct]"); const A = window.LedgerAuth; if (!b || !A) return;
+    const a = b.dataset.acct;
+    if (a === "google") A.google();
+    else if (a === "out") { if (confirmInline(b, "Tap again — clears this device")) A.signOut(); }
+    else if (a === "reset") { const f = b.closest("form"); A.resetPassword(f.elements.email.value.trim()).then(ok => toast(ok ? "Password reset email sent" : "Enter your email first")); }
+  });
+  document.body.addEventListener("submit", e => {
+    const f = e.target.closest("[data-acct-form]"); const A = window.LedgerAuth; if (!f || !A) return;
+    e.preventDefault();
+    if (f.dataset.acctForm === "name") A.setName(f.elements.name.value.trim()).then(() => toast("Name saved"));
+    else A.email(f.elements.email.value.trim(), f.elements.password.value, (e.submitter && e.submitter.dataset.mode) === "up");
+  });
 
   // ---------------- router ----------------
   let view = "log";

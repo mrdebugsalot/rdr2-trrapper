@@ -207,3 +207,10 @@ body.radial-open .toast { bottom: auto; top: calc(env(safe-area-inset-top, 0px) 
 
 @media (min-width: 720px) { .stash-grid { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- account ---------- */
+.avatar { width: 40px; height: 40px; border-radius: 50%; flex: none; object-fit: cover; background: var(--panel-2); border: 1px solid var(--line); }
+.avatar.ph { display: grid; place-items: center; font-weight: 700; color: var(--gold); }
+.field { flex: 1; min-width: 0; width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+.field:focus { outline: 2px solid var(--gold); outline-offset: -1px; }
+code { background: var(--panel-2); padding: 1px 5px; border-radius: 5px; }
