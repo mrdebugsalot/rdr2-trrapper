@@ -87,7 +87,11 @@ async function init() {
     try { await auth.signInWithPopup(au, p); }
     catch (e) { if (e.code === "auth/popup-blocked") await auth.signInWithRedirect(au, p); else throw e; }
   });
-  A.email = (email, pw, create) => run(() => create ? auth.createUserWithEmailAndPassword(au, email, pw) : auth.signInWithEmailAndPassword(au, email, pw));
+  A.email = (email, pw, create, name) => run(async () => {
+    if (!create) return auth.signInWithEmailAndPassword(au, email, pw);
+    const { user } = await auth.createUserWithEmailAndPassword(au, email, pw);
+    if (name) { await auth.updateProfile(user, { displayName: name }); await push(); emit(); }
+  });
   A.resetPassword = async email => { if (!email) return false; try { await auth.sendPasswordResetEmail(au, email); } catch (e) {} return true; };
   A.setName = async name => {
     if (!au.currentUser) return;

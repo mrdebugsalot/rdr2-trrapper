@@ -1,5 +1,5 @@
 // Cache-first app shell; bump VERSION when you change any file.
-const VERSION = "ledger-v2";
+const VERSION = "ledger-v3";
 const SHELL = ["./", "index.html", "styles.css", "data.js", "app.js", "cloud.js", "firebase-config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {

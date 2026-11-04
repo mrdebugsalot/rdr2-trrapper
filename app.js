@@ -206,6 +206,7 @@
   }
 
   // ---------------- account (Firebase, see cloud.js) ----------------
+  let acctMode = "in";
   function accountCard() {
     const A = window.LedgerAuth || { status: "loading" };
     const head = '<div class="section-h"><h2>Account</h2></div>';
@@ -226,19 +227,24 @@
         </form>
       </div>`;
     }
+    const up = acctMode === "up";
     return `${head}<div class="card">
-      <p class="muted" style="margin:0 0 10px;font-size:13px">Sign in to keep your ledger synced across devices.</p>
-      <button class="btn primary" data-acct="google" style="width:100%">Continue with Google</button>
-      <form data-acct-form="email" style="margin-top:12px;display:grid;gap:8px">
+      <div class="seg"><button data-acct-mode="in" class="${up ? "" : "on"}">Sign in</button><button data-acct-mode="up" class="${up ? "on" : ""}">Sign up</button></div>
+      <p class="muted" style="margin:10px 0;font-size:13px">${up ? "Create an account to keep your ledger synced across devices." : "Sign in to load your synced ledger."}</p>
+      <button class="btn primary" data-acct="google" style="width:100%">${up ? "Sign up" : "Continue"} with Google</button>
+      <form data-acct-form="email" data-mode="${up ? "up" : "in"}" style="margin-top:12px;display:grid;gap:8px">
+        ${up ? '<input class="field" name="name" maxlength="40" placeholder="Display name (optional)" autocomplete="nickname">' : ""}
         <input class="field" type="email" name="email" placeholder="Email" autocomplete="email" required>
-        <input class="field" type="password" name="password" placeholder="Password (6+ characters)" autocomplete="current-password" minlength="6" required>
-        <div class="row"><button class="btn primary" type="submit" data-mode="in">Sign in</button><button class="btn" type="submit" data-mode="up">Create account</button><button class="btn" type="button" data-acct="reset" style="margin-left:auto">Forgot?</button></div>
+        <input class="field" type="password" name="password" placeholder="Password (6+ characters)" autocomplete="${up ? "new-password" : "current-password"}" minlength="6" required>
+        <div class="row"><button class="btn primary" type="submit">${up ? "Create account" : "Sign in"}</button>${up ? "" : '<button class="btn" type="button" data-acct="reset" style="margin-left:auto">Forgot password?</button>'}</div>
       </form>
       ${A.error ? `<p style="color:#f0b6a8;font-size:13px;margin:10px 0 0">${esc(A.error)}</p>` : ""}
     </div>`;
   }
   window.addEventListener("ledger:auth", () => { if (view === "stash") renderStash(); });
   document.body.addEventListener("click", e => {
+    const m = e.target.closest("[data-acct-mode]");
+    if (m) { acctMode = m.dataset.acctMode; if (window.LedgerAuth) window.LedgerAuth.error = ""; renderStash(); return; }
     const b = e.target.closest("[data-acct]"); const A = window.LedgerAuth; if (!b || !A) return;
     const a = b.dataset.acct;
     if (a === "google") A.google();
@@ -249,7 +255,7 @@
     const f = e.target.closest("[data-acct-form]"); const A = window.LedgerAuth; if (!f || !A) return;
     e.preventDefault();
     if (f.dataset.acctForm === "name") A.setName(f.elements.name.value.trim()).then(() => toast("Name saved"));
-    else A.email(f.elements.email.value.trim(), f.elements.password.value, (e.submitter && e.submitter.dataset.mode) === "up");
+    else A.email(f.elements.email.value.trim(), f.elements.password.value, f.dataset.mode === "up", f.elements.name ? f.elements.name.value.trim() : "");
   });
 
   // ---------------- router ----------------
