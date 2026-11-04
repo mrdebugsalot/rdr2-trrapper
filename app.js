@@ -188,7 +188,6 @@
       <button data-inc="${a.id}" data-d="-1" aria-label="minus">−</button><span class="v">${isLegend(a.id) ? (have(a.id) ? "✓" : "—") : have(a.id)}</span><button data-inc="${a.id}" data-d="1" aria-label="plus">+</button></div>`;
     const grp = (title, arr) => { const f = arr.filter(a => users[a.id]); return f.length ? `<div class="section-h"><h2>${title}</h2></div><div class="stash-grid">${f.map(row).join("")}</div>` : ""; };
     $("#view-stash").innerHTML = `
-      ${accountCard()}
       <div class="card" style="margin-top:12px">
         <label class="setting"><span>Quick log<small>Releasing on an animal logs +1 straight away (skip the quantity ring)</small></span><input type="checkbox" class="toggle" data-set="quick" ${S.settings.quick ? "checked" : ""}></label>
         <label class="setting"><span>Track extras<small>Include saddles, feather accessories &amp; loose pieces in needs</small></span><input type="checkbox" class="toggle" data-set="extras" ${S.settings.extras ? "checked" : ""}></label>
@@ -241,10 +240,43 @@
       ${A.error ? `<p style="color:#f0b6a8;font-size:13px;margin:10px 0 0">${esc(A.error)}</p>` : ""}
     </div>`;
   }
-  window.addEventListener("ledger:auth", () => { if (view === "stash") renderStash(); });
+  // ---------------- sheet (account + confirm) & header chip ----------------
+  const sheet = { el: $("#sheet"), body: $("#sheetBody"), kind: null };
+  function openSheet(kind, html) { sheet.kind = kind; sheet.body.innerHTML = html; sheet.el.hidden = false; }
+  function closeSheet() { sheet.el.hidden = true; sheet.kind = null; sheet.body.innerHTML = ""; }
+  sheet.el.addEventListener("click", e => { if (e.target.closest("[data-sheet-close]")) closeSheet(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.el.hidden) closeSheet(); });
+  function confirmSheet(title, sub, okLabel, fn) {
+    openSheet("confirm", `<h2>${title}</h2><p class="muted" style="margin:0">${sub}</p>
+      <div class="sheet-actions"><button class="btn" data-sheet-close>Cancel</button><button class="btn primary" id="sheetOk">${okLabel}</button></div>`);
+    $("#sheetOk").onclick = () => { closeSheet(); fn(); };
+  }
+  function renderChip() {
+    const A = window.LedgerAuth || {}, u = A.user, c = $("#acctChip");
+    if (u) {
+      const name = u.displayName || (u.email || "Trapper").split("@")[0];
+      const dot = /error/i.test(A.sync || "") ? "err" : /Saving|Syncing|Offline/i.test(A.sync || "") ? "busy" : "";
+      c.className = "chip";
+      c.innerHTML = `<span class="av">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(name[0].toUpperCase())}<i class="dot ${dot}"></i></span><span class="nm">${esc(name)}</span>`;
+      c.title = `Signed in as ${u.email || name}${A.sync ? " · " + A.sync : ""}`;
+    } else {
+      c.className = "chip guest";
+      c.innerHTML = `<span class="av">👤</span><span class="nm">Guest</span>`;
+      c.title = "Guest: progress is saved on this device only";
+    }
+  }
+  $("#acctChip").addEventListener("click", () => openSheet("account", accountCard()));
+  let hadUser = false;
+  window.addEventListener("ledger:auth", () => {
+    const signedIn = !!(window.LedgerAuth && window.LedgerAuth.user);
+    renderChip();
+    if (sheet.kind === "account") { if (signedIn && !hadUser) closeSheet(); else sheet.body.innerHTML = accountCard(); }
+    hadUser = signedIn;
+  });
+  renderChip();
   document.body.addEventListener("click", e => {
     const m = e.target.closest("[data-acct-mode]");
-    if (m) { acctMode = m.dataset.acctMode; if (window.LedgerAuth) window.LedgerAuth.error = ""; renderStash(); return; }
+    if (m) { acctMode = m.dataset.acctMode; if (window.LedgerAuth) window.LedgerAuth.error = ""; sheet.body.innerHTML = accountCard(); return; }
     const b = e.target.closest("[data-acct]"); const A = window.LedgerAuth; if (!b || !A) return;
     const a = b.dataset.acct;
     if (a === "google") A.google();
@@ -302,7 +334,10 @@
   document.body.addEventListener("click", e => {
     const t = e.target.closest("[data-add],[data-craft],[data-uncraft],[data-inc],[data-h],[data-size],#exp,#reset");
     if (!t) return;
-    if (t.dataset.add) logMat(t.dataset.add, 1);
+    if (t.dataset.add) {
+      const m = t.dataset.add;
+      confirmSheet(`Log +1 ${esc(MATERIALS[m].pelt)}?`, esc(isLegend(m) ? "Unlocks every item that uses it." : (needs().left[m] || 0) + " still needed"), "Confirm +1", () => logMat(m, 1));
+    }
     else if (t.dataset.craft) {
       const it = ITEM[t.dataset.craft]; if (!canCraft(it)) return;
       it.mats.forEach(({ m, q }) => { if (!isLegend(m)) adjust(m, -q, false); });

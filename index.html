@@ -20,6 +20,7 @@
       <h1>Trapper's Ledger</h1>
       <div class="sub" id="summary">—</div>
     </div>
+    <button class="chip" id="acctChip" aria-label="Account" aria-haspopup="dialog"></button>
     <div class="meter" id="meter" aria-hidden="true"><span></span></div>
   </header>
 
@@ -46,6 +47,10 @@
   <div id="radial" class="radial" hidden>
     <div class="radial-hint" id="radialHint"></div>
     <div class="radial-layer" id="radialLayer"></div>
+  </div>
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-bg" data-sheet-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" id="sheetBody"></div>
   </div>
   <div id="toast" class="toast" hidden></div>
 
