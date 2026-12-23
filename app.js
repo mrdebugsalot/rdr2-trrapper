@@ -106,15 +106,14 @@
     const top = topNeeded(8);
     const fmt = t => { const d = (Date.now() - t) / 1000; return d < 60 ? "now" : d < 3600 ? Math.floor(d / 60) + "m" : d < 86400 ? Math.floor(d / 3600) + "h" : Math.floor(d / 86400) + "d"; };
     $("#view-log").innerHTML = `
-      ${S.log.length ? "" : `<div class="card hint-card"><b>Press &amp; drag the red button</b>
-        <p>Slide toward a size class, then the animal, then keep going straight to <b>+1</b> and let go — one gesture logs a perfect pelt. Or just tap through the rings.</p></div>`}
-      <div class="section-h"><h2>Most needed</h2><small>tap to +1</small></div>
+      ${S.log.length ? "" : '<p class="note">Write a new entry to log a pelt. Hold the button for the quick wheel.</p>'}
+      <div class="section-h"><h2>To hunt, most wanted first</h2></div>
       <div class="need-list">${top.length ? top.map(({ m, left, total }) => `
         <button class="need" data-add="${m}">
           ${matIcon(m)}
           <span class="nm">${esc(shortName(m))} <span class="badge sz-${MATERIALS[m].size}">${SIZES[MATERIALS[m].size].short}</span>${MATERIALS[m].na ? ' <span class="na">EPILOGUE</span>' : ""}</span>
-          <span class="gear">◎ ${esc(gearFor(m).best)}</span>
-          <span class="ct">${isLegend(m) ? "★" : left}<small>${isLegend(m) ? "" : " / " + total}</small></span>
+          <span class="gear">${esc(gearFor(m).best)}</span>
+          <span class="ct">${isLegend(m) ? "★" : left + " left"}</span>
         </button>`).join("") : `<div class="card">Everything needed is in your stash. Go craft at the Trapper!</div>`}
       </div>
       <div class="section-h"><h2>Recent</h2><small>${S.log.length} entries</small></div>
@@ -270,6 +269,47 @@
       <div class="sheet-actions"><button class="btn" data-sheet-close>Cancel</button><button class="btn primary" id="sheetOk">${okLabel}</button></div>`);
     $("#sheetOk").onclick = () => { closeSheet(); fn(); };
   }
+  // ---------------- new entry sheet ----------------
+  const entry = { tab: "needed", q: "", m: null, n: 1 };
+  const ENTRY_TABS = [["needed", "Wanted"], ["small", "Small"], ["moderate", "Moderate"], ["medium", "Medium"], ["large", "Large"], ["massive", "Huge"], ["legendary", "Legendary"], ["feather", "Birds"]];
+  function entryList() {
+    const all = [...ANIMALS, ...LEGENDS, ...FEATHERS];
+    let list = entry.q ? all.filter(a => (a.name + " " + a.pelt).toLowerCase().includes(entry.q.toLowerCase()))
+      : entry.tab === "needed" ? topNeeded(12).map(x => MATERIALS[x.m]) : all.filter(a => a.size === entry.tab);
+    return S.settings.hideNA ? list.filter(a => !a.na) : list;
+  }
+  function renderEntry() {
+    const { left } = needs();
+    $("#entryTabs").innerHTML = ENTRY_TABS.map(([k, t]) => `<button class="chip ${!entry.q && entry.tab === k ? "on" : ""}" data-etab="${k}" aria-pressed="${!entry.q && entry.tab === k}">${t}</button>`).join("");
+    $("#entryGrid").innerHTML = entryList().map(a => `<button class="pick ${entry.m === a.id ? "on" : ""}" data-epick="${a.id}" aria-pressed="${entry.m === a.id}">${matIcon(a.id)}<span class="nm">${esc(shortName(a.id))}</span><small>${isLegend(a.id) ? (have(a.id) ? "got it" : left[a.id] ? "needed" : "") : left[a.id] ? "need " + left[a.id] : ""}</small></button>`).join("") || '<p class="muted" style="grid-column:1/-1">No animal by that name.</p>';
+    const a = entry.m && MATERIALS[entry.m], slip = $("#entrySlip");
+    slip.hidden = !a;
+    if (!a) return;
+    const leg = isLegend(a.id);
+    slip.innerHTML = `<p aria-live="polite">${leg ? "The" : entry.n} ${esc(leg || entry.n === 1 ? a.pelt.toLowerCase() : a.pelt.toLowerCase() + "s")}, taken today.</p>
+      <span class="gear">${esc(gearFor(a.id).best)}</span>
+      ${leg ? "" : `<div class="qty-row"><button class="btn" data-eqty="-1" aria-label="One fewer">−</button><b>${entry.n}</b><button class="btn" data-eqty="1" aria-label="One more">+</button></div>`}
+      <div class="sheet-actions"><button class="btn" data-sheet-close>Cross out</button><button class="btn primary" data-ewrite>Write it down</button></div>`;
+  }
+  function openEntry() {
+    Object.assign(entry, { tab: topNeeded(1).length ? "needed" : "small", q: "", m: null, n: 1 });
+    openSheet("entry", `<div class="entry"><h2>New entry</h2><p class="note">what did you bring back?</p>
+      <input class="search" id="entryQ" type="search" placeholder="Boar, rabbit, eagle…" aria-label="Search animals" autocomplete="off">
+      <div class="chips" id="entryTabs"></div><div class="pick-grid" id="entryGrid"></div><div class="slip" id="entrySlip" hidden></div></div>`);
+    renderEntry();
+  }
+  sheet.body.addEventListener("click", e => {
+    if (sheet.kind !== "entry") return;
+    const t = e.target.closest("[data-etab],[data-epick],[data-eqty],[data-ewrite]");
+    if (!t) return;
+    if (t.dataset.etab) { entry.tab = t.dataset.etab; entry.q = ""; $("#entryQ").value = ""; }
+    else if (t.dataset.epick) { entry.m = t.dataset.epick; entry.n = 1; }
+    else if (t.dataset.eqty) entry.n = Math.min(20, Math.max(1, entry.n + +t.dataset.eqty));
+    else { const { m, n } = entry; closeSheet(); logMat(m, n); return; }
+    renderEntry();
+  });
+  sheet.body.addEventListener("input", e => { if (e.target.id === "entryQ") { entry.q = e.target.value.trim(); renderEntry(); } });
+
   function renderChip() {
     const A = window.LedgerAuth || {}, u = A.user, c = $("#acctChip");
     if (u) {
@@ -280,7 +320,7 @@
       c.title = `Signed in as ${u.email || name}${A.sync ? " · " + A.sync : ""}`;
     } else {
       c.className = "chip guest";
-      c.innerHTML = `<span class="av">👤</span><span class="nm">Guest</span>`;
+      c.innerHTML = `<span class="av">👤</span><span class="nm">Sign in</span>`;
       c.title = "Guest: progress is saved on this device only";
     }
   }
@@ -616,14 +656,25 @@
   // ---- pointer handling ----
   let lastPt = null, downPt = null, dwell = null;
   const fab = $("#fab");
+  let holdTimer = null, held = false;
+  const holdCancel = () => { clearTimeout(holdTimer); holdTimer = null; };
+  function holdFire() {
+    holdCancel(); held = true;
+    openRadial(downPt.x, downPt.y - 90, "pending");
+  }
   fab.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    const r = fab.getBoundingClientRect();
+    if (e.button) return;
+    held = false;
     downPt = lastPt = { x: e.clientX, y: e.clientY };
     R.pid = e.pointerId;
-    openRadial(r.left + r.width / 2, r.top + r.height / 2, "pending");
+    holdTimer = setTimeout(holdFire, 420);
   });
+  fab.addEventListener("click", e => { holdCancel(); if (!held || e.detail === 0) openEntry(); held = false; });
   fab.addEventListener("contextmenu", e => e.preventDefault());
+  window.addEventListener("pointermove", e => {
+    if (holdTimer && e.pointerId === R.pid && Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 16) holdFire();
+  });
+  window.addEventListener("pointercancel", holdCancel);
 
   window.addEventListener("pointermove", e => {
     if (R.el.hidden || e.pointerId !== R.pid) return;

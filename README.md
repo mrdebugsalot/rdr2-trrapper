@@ -4,7 +4,8 @@ A phone-first, offline PWA for collecting all 16 Trapper outfits in Red Dead Red
 No build step, no framework — static files plus optional Firebase sign-in. Progress is saved on your device (localStorage), with JSON export/import, and syncs to your account when signed in.
 
 ## What's inside
-- **Radial logger (red button):** press and drag. Slide to a size class → the animal → keep going straight to **+1** → let go. One stroke logs a perfect pelt. Each new ring opens under your finger and fans into the space left on screen, so you can keep the stroke going. Tapping works too. In tap mode, you return to the animal list after each log, so the next one takes a single tap. To go back a level, rest your finger on the centre for about half a second, or tap the centre.
+- **New entry:** tap **Write a new entry**, pick the animal, set the quantity and write it down.
+- **Quick wheel:** hold (or drag off) that button. press and drag. Slide to a size class → the animal → keep going straight to **+1** → let go. One stroke logs a perfect pelt. Each new ring opens under your finger and fans into the space left on screen, so you can keep the stroke going. Tapping works too. In tap mode, you return to the animal list after each log, so the next one takes a single tap. To go back a level, rest your finger on the centre for about half a second, or tap the centre.
   - The top panel shows the right weapon, how many you still need, and where to hunt for whatever you're hovering.
   - **★ Needed** ring: the 10 animals you need most right now.
   - Legendary → North / South & West, and Feathers → 5 bird groups (deeper nesting).

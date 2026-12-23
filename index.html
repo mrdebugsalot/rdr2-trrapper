@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>RDR2 - Trapper Ledger</title>
-  <meta name="description" content="Track perfect pelts and all 16 Trapper outfits in Red Dead Redemption 2. Radial logging, hunt guide and cloud sync.">
+  <meta name="description" content="Track perfect pelts and all 16 Trapper outfits in Red Dead Redemption 2. Hunter's journal logging, hunt guide and cloud sync.">
   <link rel="canonical" href="https://mrdebugsalot.github.io/rdr2-trrapper/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RDR2 - Trapper Ledger">
   <meta property="og:title" content="RDR2 - Trapper Ledger">
-  <meta property="og:description" content="Track perfect pelts and all 16 Trapper outfits in Red Dead Redemption 2. Radial logging, hunt guide and cloud sync.">
+  <meta property="og:description" content="Track perfect pelts and all 16 Trapper outfits in Red Dead Redemption 2. Hunter's journal logging, hunt guide and cloud sync.">
   <meta property="og:url" content="https://mrdebugsalot.github.io/rdr2-trrapper/">
   <meta property="og:image" content="https://mrdebugsalot.github.io/rdr2-trrapper/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -18,15 +18,17 @@
   <meta property="og:image:alt" content="RDR2 - Trapper Ledger app icon on a dark leather background">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="RDR2 - Trapper Ledger">
-  <meta name="twitter:description" content="Track perfect pelts and all 16 Trapper outfits in Red Dead Redemption 2. Radial logging, hunt guide and cloud sync.">
+  <meta name="twitter:description" content="Track perfect pelts and all 16 Trapper outfits in Red Dead Redemption 2. Hunter's journal logging, hunt guide and cloud sync.">
   <meta name="twitter:image" content="https://mrdebugsalot.github.io/rdr2-trrapper/og-image.jpg">
-  <meta name="theme-color" content="#15110d">
+  <meta name="theme-color" content="#efe3c4">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Trapper Ledger">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&amp;family=IM+Fell+English+SC&amp;family=Reenie+Beanie&amp;display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css">
   <!--tints--><style>.t-rat{--c:#8a7664}.t-squirrel{--c:#b0703a}.t-snake{--c:#7a9c4a}.t-armadillo{--c:#9a8a78}.t-badger{--c:#8c8c8c}.t-gila{--c:#d08a4a}.t-iguana{--c:#6fae5a}.t-muskrat{--c:#7c5a3c}.t-opossum{--c:#aaa49a}.t-rabbit{--c:#b9a890}.t-raccoon{--c:#8f8f95}.t-skunk{--c:#6a6a76}.t-beaver{--c:#8a5a34}.t-coyote{--c:#b88e5e}.t-fox{--c:#d9773a}.t-pig{--c:#e0a0a0}.t-boar{--c:#6a5240}.t-buck{--c:#a87a4a}.t-deer{--c:#b98a5a}.t-cougar{--c:#c9a060}.t-panther{--c:#5d5d70}.t-wolf{--c:#8a929c}.t-ram{--c:#c2b090}.t-goat{--c:#d8d0c0}.t-sheep{--c:#e8e2d4}.t-pronghorn{--c:#c88a4a}.t-javelina{--c:#6c5c4c}.t-alligator{--c:#4f8a4a}.t-grizzly{--c:#7a5236}.t-blackbear{--c:#5a5452}.t-bison{--c:#6b4a30}.t-bull{--c:#8a4a38}.t-cow{--c:#a07050}.t-elk{--c:#9a6a3c}.t-moose{--c:#7c6450}.t-ox{--c:#8a6a4a}.t-L_bear{--c:#7a5236}.t-L_whitebison{--c:#e8e4dc}.t-L_ram{--c:#c2b090}.t-L_elk{--c:#9a6a3c}.t-L_wolf{--c:#8a929c}.t-L_moose{--c:#7c6450}.t-L_beaver{--c:#8a5a34}.t-L_boar{--c:#6a5240}.t-L_buck{--c:#a87a4a}.t-L_bison{--c:#6b4a30}.t-L_fox{--c:#d9773a}.t-L_coyote{--c:#b88e5e}.t-L_gator{--c:#4f8a4a}.t-L_panther{--c:#5d5d70}.t-L_cougar{--c:#c9a060}.t-L_pronghorn{--c:#c88a4a}.t-f_eagle{--c:#a07a4a}.t-f_hawk{--c:#b0703a}.t-f_owl{--c:#c0a888}.t-f_condor{--c:#7a7a88}.t-f_vulture{--c:#9a5a5a}.t-f_robin{--c:#d0623a}.t-f_oriole{--c:#f0a020}.t-f_sparrow{--c:#a8826a}.t-f_cardinal{--c:#d03a3a}.t-f_bluejay{--c:#4a82d0}.t-f_waxwing{--c:#c8a070}.t-f_songbird{--c:#d8c040}.t-f_woodpecker{--c:#c03a4a}.t-f_duck{--c:#3a9a7a}.t-f_goose{--c:#9a9a9a}.t-f_loon{--c:#4a6a8a}.t-f_seagull{--c:#d8dee6}.t-f_turkey{--c:#8a5a30}.t-f_pheasant{--c:#c0602a}.t-f_quail{--c:#9a7a5a}.t-f_pigeon{--c:#8a94a4}.t-f_chicken{--c:#e0b060}.t-f_rooster{--c:#c84a2a}.t-f_crow{--c:#5a5a70}.t-f_raven{--c:#4a4a68}</style><!--/tints-->
 </head>
@@ -42,23 +44,23 @@
   </header>
 
   <main>
-    <section id="view-log" class="view active" aria-label="Log"></section>
+    <section id="view-log" class="view active" aria-label="Journal"></section>
     <section id="view-outfits" class="view" aria-label="Outfits"></section>
     <section id="view-hunt" class="view" aria-label="Hunt guide"></section>
     <section id="view-stash" class="view" aria-label="Stash"></section>
   </main>
 
-  <button id="repeat" class="repeat" hidden></button>
-  <button id="fab" class="fab" aria-label="Log a pelt — press and drag, or tap">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="3.5" fill="currentColor"/></svg>
-  </button>
+  <div class="actions">
+    <button id="fab" class="fab" aria-describedby="fabHelp">Write a new entry</button>
+    <button id="repeat" class="repeat" hidden></button>
+    <span id="fabHelp" hidden>Press and hold for the quick wheel</span>
+  </div>
 
   <nav class="tabs" role="tablist">
-    <button data-view="log" class="active" role="tab">Log</button>
+    <button data-view="log" class="active" role="tab">Journal</button>
     <button data-view="outfits" role="tab">Outfits</button>
-    <span class="tab-gap" aria-hidden="true"></span>
     <button data-view="hunt" role="tab">Hunt</button>
-    <button data-view="stash" role="tab">Stash</button>
+    <button data-view="stash" role="tab">Satchel</button>
   </nav>
 
   <div id="radial" class="radial" hidden>

@@ -1,13 +1,13 @@
 {
   "name": "RDR2 - Trapper Ledger",
   "short_name": "Trapper Ledger",
-  "description": "Log perfect pelts with a radial menu and track every RDR2 Trapper outfit.",
+  "description": "Log perfect pelts in a hunter's journal and track every RDR2 Trapper outfit.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#15110d",
-  "theme_color": "#15110d",
+  "background_color": "#e9dab0",
+  "theme_color": "#efe3c4",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
